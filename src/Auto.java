@@ -27,7 +27,7 @@ public class Auto implements Vehiculo{
         String sql = "IF NOT EXIST (SELECT 1 FROM [Tabla 1] WHERE placas=?) "+
                      "BEGIN "+
                      "INSERT INTO [Tabla 1] (tipo, placas, color, horas, tarifa) "+
-                     "VALUES (?, ?, ?, ?. ?) "+
+                     "VALUES (?, ?, ?, ?, ?) "+
                      "END ";
         PreparedStatement statement = con.prepareStatement(sql);
 

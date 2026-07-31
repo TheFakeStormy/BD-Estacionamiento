@@ -22,14 +22,14 @@ public class Moto implements Vehiculo{
     public Moto(String placas, String color, int horas) {
         this.placas = placas;
         this.color = color;
-        horas = horas;
+        this.horas = horas;
     }
 
     public void add (Connection con) throws SQLException {
         String sql = "IF NOT EXISTS (SELECT 1 FROM [Tabla 1] WHERE Placas = ?) "+
                      "BEGIN "+
                      "INSERT INTO [Tabla 1] (tipo, placas, color, horas, tarifa) "+
-                     "VALUES ( ?, ?. ?, ?, ?) "+
+                     "VALUES ( ?, ?, ?, ?, ?) "+
                      "END ";
 
         PreparedStatement statement = con.prepareStatement(sql);
