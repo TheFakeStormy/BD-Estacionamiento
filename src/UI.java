@@ -68,29 +68,63 @@ public class UI {
                 break;
             case 3:
                 teclado.nextLine();
-                System.out.println("Ingresar la placa del vehiculo a modificar");
+                System.out.println("Ingresar la placa del vehiculo a modificar:");
                 String placaMod = teclado.nextLine();
-                System.out.println("Ingresar el nuevo color");
+                String sqlSelect = "SELECT tipo FROM [Tabla 1] WHERE placas = ?";
+                String tipoVehiculo = null;
+
+                try (PreparedStatement stmtSelect = con.prepareStatement(sqlSelect)) {
+                    stmtSelect.setString(1, placaMod);
+                    try (ResultSet rs = stmtSelect.executeQuery()) {
+                        if (rs.next()) {tipoVehiculo = rs.getString("tipo").trim();
+                        }
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Error al buscar el vehículo: " + e.getMessage());
+                    break;
+                }
+
+                if (tipoVehiculo == null) {
+                    System.out.println("No se encontró ningún vehículo registrado con la placa: " + placaMod);
+                    break;
+                }
+
+                System.out.println("Ingresar el nuevo color:");
                 String nuevoColor = teclado.nextLine();
-                System.out.println("Ingresar la nueva cantidad de horas");
+                System.out.println("Ingresar la nueva cantidad de horas:");
                 int nuevaHora = teclado.nextInt();
-                String sqlUpdate = "UPDATE [Tabla 1] color = ? horas = ? WHERE placas = ?";
+                int nuevaTarifa = 0;
+
+                if (tipoVehiculo.equalsIgnoreCase("Moto")) {
+                    Moto m = new Moto(placaMod, nuevoColor, nuevaHora);
+                    nuevaTarifa = m.tarifa();
+                } else if (tipoVehiculo.equalsIgnoreCase("Auto")) {
+                    Auto a = new Auto(nuevoColor, placaMod, nuevaHora);
+                    nuevaTarifa = a.tarifa();
+                } else if (tipoVehiculo.equalsIgnoreCase("Camion")) {
+                    Camion c = new Camion(placaMod, nuevoColor, nuevaHora);
+                    nuevaTarifa = c.tarifa();
+                } else {
+                    System.out.println("Tipo de vehículo no reconocido (" + tipoVehiculo + "), no se actualizó.");
+                    break;
+                }
+                String sqlUpdate = "UPDATE [Tabla 1] SET color = ?, horas = ?, tarifa = ? WHERE placas = ?";
 
                 try (PreparedStatement statement = con.prepareStatement(sqlUpdate)) {
                     statement.setString(1, nuevoColor);
                     statement.setInt(2, nuevaHora);
-                    statement.setString(3, placaMod);
+                    statement.setInt(3, nuevaTarifa);
+                    statement.setString(4, placaMod);
 
                     int filasAfectadas = statement.executeUpdate();
                     if (filasAfectadas > 0) {
-                        System.out.println("Vehiculo modificado correctamente");
+                        System.out.println("Vehículo modificado correctamente con nueva tarifa: " + nuevaTarifa);
                     } else {
-                        System.out.println("El Vehiculo no ha sido modificado");
+                        System.out.println("El vehículo no pudo ser modificado.");
                     }
                 } catch (SQLException e) {
-                    System.out.println("Error detectado " + e.getMessage());
+                    System.out.println("Error al actualizar en la base de datos: " + e.getMessage());
                 }
-
                 break;
             case 4:
                 teclado.nextLine();
@@ -117,6 +151,8 @@ public class UI {
                 Camion.ContarCamiones(con);
                 break;
             case 6:
+                System.out.println("Saliendo del programa....");
+                menu = false;
                 break;
             default:
                 break;
