@@ -1,7 +1,4 @@
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 public class Camion implements Vehiculo{
 
@@ -45,6 +42,27 @@ public class Camion implements Vehiculo{
             System.out.println("Vehiculo registrado con exito");
         }else{
             System.out.println("Algo salio mal");
+        }
+    }
+
+    public static void MostrarCamiones(Connection con) throws SQLException{
+        String sql = "SELECT (id, placas, tipo, color, horas, tarifa) FROM [Tabla 1]";
+        try (PreparedStatement statement = con.prepareStatement(sql);
+             ResultSet rs = statement.getResultSet()){
+
+            while(rs.next()){
+                int id = rs.getInt("id");
+                String placas = rs.getString("placas");
+                String tipo = rs.getString("tipo");
+                String color = rs.getString("color");
+                int horas = rs.getInt("horas");
+                int tarifa = rs.getInt("tarifa");
+
+                System.out.println(id+" | "+placas+" | "+tipo+" | "+color+" | "+horas+" | "+tarifa);
+            }
+        }catch(SQLException e){
+            System.out.println("Algo salio mal "+e.getMessage());
+
         }
     }
 }

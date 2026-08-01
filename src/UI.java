@@ -1,14 +1,15 @@
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class UI {
 
-    public static void Menu(Connection con){
+    public static void Menu(Connection con) throws SQLException {
         Scanner teclado = new Scanner (System.in);
         int opc = 0;
         System.out.println("---- Menu de Opciones ----");
                 System.out.println("[1] Ingresar Vehiculo");
-        System.out.println("[2] Ver los Vehiculos Rgistrados");
+        System.out.println("[2] Ver los Vehiculos Registrados");
         System.out.println("[3] Modificar Vehiculo por Placa");
                 System.out.println("[4] Eliminar Vehiculo por Placa");
                 System.out.println("[5] Ver cuantos Camiones, Autos, y Motos hay");
@@ -54,6 +55,8 @@ public class UI {
 
                 break;
             case 2:
+                Moto.MostrarMotos(con);
+
                 break;
             case 3:
                 break;

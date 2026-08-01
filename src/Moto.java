@@ -1,5 +1,6 @@
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class Moto implements Vehiculo{
@@ -50,6 +51,30 @@ public class Moto implements Vehiculo{
         }
 
     }
+
+    public static void MostrarMotos (Connection con) throws SQLException {
+        String sql = "SELECT (placas, tipo, color, horas, tarifa) FROM [Tabla 1]";
+
+        try (PreparedStatement statement = con.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+            while(rs.next()){
+                int id = rs.getInt("id");
+                String placas = rs.getString("placas");
+                String tipo = rs.getString("tipo");
+                String color = rs.getString("color");
+                int horas = rs.getInt("horas");
+                int tarifa = rs.getInt("tarifa");
+
+                System.out.println(id+" | "+placas+" | "+tipo+" | "+color+" | "+horas+" | "+tarifa);
+            }
+        }catch(SQLException e){
+            System.out.println("algo salio mal "+e.getMessage());
+        }
+
+
+    }
+
+
 
 
 }
