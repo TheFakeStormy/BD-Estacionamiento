@@ -1,23 +1,29 @@
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
 
 public class UI {
 
     public static void Menu(Connection con) throws SQLException {
-        Scanner teclado = new Scanner (System.in);
+        Scanner teclado = new Scanner(System.in);
         int opc = 0;
+        boolean menu = true;
+        do {
+
+
         System.out.println("---- Menu de Opciones ----");
-                System.out.println("[1] Ingresar Vehiculo");
+        System.out.println("[1] Ingresar Vehiculo");
         System.out.println("[2] Ver los Vehiculos Registrados");
         System.out.println("[3] Modificar Vehiculo por Placa");
-                System.out.println("[4] Eliminar Vehiculo por Placa");
-                System.out.println("[5] Ver cuantos Camiones, Autos, y Motos hay");
-                System.out.println("[6] Salir");
+        System.out.println("[4] Eliminar Vehiculo por Placa");
+        System.out.println("[5] Ver cuantos Camiones, Autos, y Motos hay");
+        System.out.println("[6] Salir");
         opc = teclado.nextInt();
-        switch (opc){
+        switch (opc) {
             case 1:
-
+                teclado.nextLine();
                 System.out.println("Ingresar el tipo de Vehiculo");
                 System.out.println("[1] Moto");
                 System.out.println("[2] Auto");
@@ -31,8 +37,8 @@ public class UI {
                 System.out.println("Ingresar Horas");
                 int horas = teclado.nextInt();
                 teclado.nextLine();
-                try{
-                    switch(tipoS){
+                try {
+                    switch (tipoS) {
                         case 1:
                             Moto moto = new Moto(placas, color, horas);
                             moto.add(con);
@@ -49,25 +55,72 @@ public class UI {
                             System.out.println("Opcion no valida");
                             break;
                     }
-                }catch (Exception e){
-                    System.out.println("argumento no valido, "+e.getMessage());
+                } catch (Exception e) {
+                    System.out.println("argumento no valido, " + e.getMessage());
                 }
 
                 break;
             case 2:
+                teclado.nextLine();
                 Moto.MostrarMotos(con);
-
+                Auto.MostrarAutos(con);
+                Camion.MostrarCamiones(con);
                 break;
             case 3:
+                teclado.nextLine();
+                System.out.println("Ingresar la placa del vehiculo a modificar");
+                String placaMod = teclado.nextLine();
+                System.out.println("Ingresar el nuevo color");
+                String nuevoColor = teclado.nextLine();
+                System.out.println("Ingresar la nueva cantidad de horas");
+                int nuevaHora = teclado.nextInt();
+                String sqlUpdate = "UPDATE [Tabla 1] color = ? horas = ? WHERE placas = ?";
+
+                try (PreparedStatement statement = con.prepareStatement(sqlUpdate)) {
+                    statement.setString(1, nuevoColor);
+                    statement.setInt(2, nuevaHora);
+                    statement.setString(3, placaMod);
+
+                    int filasAfectadas = statement.executeUpdate();
+                    if (filasAfectadas > 0) {
+                        System.out.println("Vehiculo modificado correctamente");
+                    } else {
+                        System.out.println("El Vehiculo no ha sido modificado");
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Error detectado " + e.getMessage());
+                }
+
                 break;
             case 4:
+                teclado.nextLine();
+                System.out.println("Ingresar las placas del vehiculo a eliminar");
+                String placaElim = teclado.nextLine();
+                String sqlDelete = "DELETE FROM [Tabla 1] WHERE placas = ?";
+                try (PreparedStatement statement = con.prepareStatement(sqlDelete)) {
+                    statement.setString(1, placaElim);
+
+                    int filasAfectadas = statement.executeUpdate();
+                    if (filasAfectadas > 0) {
+                        System.out.println("Vehiculo eliminado correctamente");
+                    } else {
+                        System.out.println("El Vehiculo no ha sido eliminadp");
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Error detectado " + e.getMessage());
+                }
                 break;
             case 5:
+                teclado.nextLine();
+                Moto.ContarMotos(con);
+                Auto.ContarAutos(con);
+                Camion.ContarCamiones(con);
                 break;
             case 6:
                 break;
             default:
                 break;
         }
+    } while (menu == true);
     }
 }

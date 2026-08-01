@@ -50,10 +50,10 @@ public class Auto implements Vehiculo{
     }
 
     public static void MostrarAutos(Connection con) throws SQLException{
-        String sql = "SELECT (id, placas, tipo, color, horas, tarifa) FROM [Tabla 1] ";
+        String sql = "SELECT id, placas, tipo, color, horas, tarifa FROM [Tabla 1] WHERE tipo = 'Auto' ";
 
         try (PreparedStatement statement = con.prepareStatement(sql);
-             ResultSet rs = statement.getResultSet()){
+             ResultSet rs = statement.executeQuery()){
 
             while(rs.next()){
             int id = rs.getInt("id");
@@ -67,6 +67,21 @@ public class Auto implements Vehiculo{
             }
         }catch (SQLException e){
             System.out.println("Algo salio mal "+e.getMessage());
+        }
+    }
+
+    public static void ContarAutos(Connection con) throws SQLException{
+        String sql = "SELECT "+
+                " SUM(CASE WHEN LOWER (tipo) = 'Auto' THEN 1 ELSE 0 END) AS Autos "+
+                " FROM [Tabla 1]";
+        try(PreparedStatement statement = con.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+            while(rs.next()){
+                int TAutos = rs.getInt("Autos");
+                System.out.println("Hay "+TAutos+" Autos");
+            }
+        }catch(SQLException e){
+            System.out.println("Error al ejecutar el codigo "+e.getMessage());
         }
     }
 }

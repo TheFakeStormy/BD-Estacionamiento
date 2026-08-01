@@ -46,9 +46,9 @@ public class Camion implements Vehiculo{
     }
 
     public static void MostrarCamiones(Connection con) throws SQLException{
-        String sql = "SELECT (id, placas, tipo, color, horas, tarifa) FROM [Tabla 1]";
+        String sql = "SELECT id, placas, tipo, color, horas, tarifa FROM [Tabla 1] WHERE tipo = 'Camion'";
         try (PreparedStatement statement = con.prepareStatement(sql);
-             ResultSet rs = statement.getResultSet()){
+             ResultSet rs = statement.executeQuery()){
 
             while(rs.next()){
                 int id = rs.getInt("id");
@@ -64,5 +64,21 @@ public class Camion implements Vehiculo{
             System.out.println("Algo salio mal "+e.getMessage());
 
         }
+    }
+
+    public static void ContarCamiones (Connection con) throws SQLException{
+        String sql = "SELECT "+
+                " SUM(CASE WHEN LOWER (tipo) = 'Camion' THEN 1 ELSE 0 END) AS Camiones "+
+                "FROM [Tabla 1]";
+        try(PreparedStatement statement = con.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+            while(rs.next()){
+                int TCamiones = rs.getInt("Camiones");
+                System.out.println("Hay "+TCamiones+" Camiones");
+            }
+        }catch(SQLException e){
+            System.out.println("Error al ejecutar el codigo "+e.getMessage());
+        }
+
     }
 }

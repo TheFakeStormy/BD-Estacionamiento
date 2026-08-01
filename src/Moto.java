@@ -1,7 +1,4 @@
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 
 public class Moto implements Vehiculo{
 
@@ -53,7 +50,7 @@ public class Moto implements Vehiculo{
     }
 
     public static void MostrarMotos (Connection con) throws SQLException {
-        String sql = "SELECT (placas, tipo, color, horas, tarifa) FROM [Tabla 1]";
+        String sql = "SELECT id, placas, tipo, color, horas, tarifa FROM [Tabla 1] WHERE tipo = 'Moto'";
 
         try (PreparedStatement statement = con.prepareStatement(sql);
         ResultSet rs = statement.executeQuery()){
@@ -72,6 +69,22 @@ public class Moto implements Vehiculo{
         }
 
 
+    }
+
+    public static void ContarMotos(Connection con) throws SQLException{
+        String sql =  "SELECT "+
+                      "SUM (CASE WHEN LOWER (tipo) = 'Moto' THEN 1 ELSE 0 END) AS Motos "+
+                      "FROM [Tabla 1]";
+        try(PreparedStatement statement = con.prepareStatement(sql);
+        ResultSet rs = statement.executeQuery()){
+            if (rs.next()){
+                int TMotos = rs.getInt("Motos");
+                System.out.println("Hay "+TMotos+" Motos");
+            }
+
+        }catch(SQLException e){
+            System.out.println("Error al ejecutar el codigo "+e.getMessage());
+        }
     }
 
 
